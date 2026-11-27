@@ -1,14 +1,1 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
-
-.navbar .container-fluid {
-    padding-left: 3rem;
-    padding-right: 3rem;
-}
-
-.collapse.navbar-collapse {
-    justify-content: flex-end;
-}
-
-.navbar-brand {
-    font-size: 25px;
-}
