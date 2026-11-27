@@ -69,6 +69,8 @@ JS;
                 </footer>
             </div>
 
+            <div class="sheet-backdrop" aria-hidden="true"></div>
+
             <section class="sheet" id="sheet-assignment" aria-label="Assignment" inert>
                 <header class="pane-header">
                     <span class="sheet-title"><i class="bi bi-journal-text" aria-hidden="true"></i>Assignment</span>

@@ -5,6 +5,7 @@ if (ide) {
     const dockItems = [...document.querySelectorAll('.dock-item')];
     const indicator = document.querySelector('.dock-indicator');
     const codeView = document.getElementById('code-view');
+    const codePane = document.querySelector('.pane-code');
     const sheets = [...document.querySelectorAll('.sheet')];
     const focusEditor = () => document.querySelector('.cm-content')?.focus();
     let current = 'code';
@@ -26,6 +27,7 @@ if (ide) {
             sheet.inert = !open;
         });
         codeView.inert = view !== 'code';
+        codePane.classList.toggle('has-sheet', view !== 'code');
         dockItems.forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.view === view)));
         moveIndicator();
 
