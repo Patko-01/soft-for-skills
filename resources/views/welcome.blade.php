@@ -1,3 +1,3 @@
 <x-layout>
-    <h1>Proge Brainer</h1>
+    <h1>{{ config('app.name') }}</h1>
 </x-layout>

@@ -1,5 +1,5 @@
 <?php
 
 it('renders the home page', function () {
-    $this->get('/')->assertOk()->assertSee('Proge Brainer');
+    $this->get('/')->assertOk()->assertSee('Soft for Skills');
 });
