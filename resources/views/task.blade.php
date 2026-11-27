@@ -10,8 +10,21 @@ function sum(numbers) {
     return total;
 }
 
-console.log(sum([1, 2, 3])); // expected: 6
+sum([1, 2, 3]); // expected: 6
 JS;
+// Each test calls the student's function and compares what it returns. Students only see how many passed,
+// but the tests are in the page source: grading runs in the browser.
+$tests = [
+    'function' => 'sum',
+    'cases' => [
+        ['args' => [[1, 2, 3]], 'expected' => 6],
+        ['args' => [[]], 'expected' => 0],
+        ['args' => [[-5, 5]], 'expected' => 0],
+        ['args' => [[10]], 'expected' => 10],
+        ['args' => [[2.5, 2.5, -1]], 'expected' => 4],
+        ['args' => [[100, -40, 7, 0]], 'expected' => 67],
+    ],
+];
 // A new hint unlocks after $hintSeconds of work or $hintRuns runs with changed code, whichever comes first.
 $hintSeconds = 15 * 60;
 $hintRuns = 10;
@@ -74,7 +87,7 @@ $hintTime = $hintSeconds % 60 === 0 ? ($hintSeconds / 60).' minutes' : $hintSeco
                 </span>
                 <span class="hint-label">Hint</span>
             </button>
-            <button type="button" class="btn-run">
+            <button type="button" class="btn-run" title="Run (Ctrl+Enter)" aria-keyshortcuts="Control+Enter Meta+Enter">
                 <i class="bi bi-play-fill" aria-hidden="true"></i>Run
             </button>
         </div>
@@ -102,9 +115,14 @@ $hintTime = $hintSeconds % 60 === 0 ? ($hintSeconds / 60).' minutes' : $hintSeco
             <div class="code-view" id="code-view">
                 <header class="pane-header">
                     <span class="file-pill"><i class="bi bi-filetype-js" aria-hidden="true"></i>main.js</span>
-                    <button type="button" class="btn-icon" title="Open in new tab" aria-label="Open code in new tab">
-                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                    </button>
+                    <span class="sheet-actions">
+                        <button type="button" class="btn-icon" popovertarget="reset-confirm" title="Reset code" aria-label="Reset code">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="btn-icon" title="Open in new tab" aria-label="Open code in new tab">
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </button>
+                    </span>
                 </header>
                 <div class="editor-host" id="editor">{{ $starter }}</div>
                 <footer class="statusbar">
@@ -191,12 +209,13 @@ NaN + 5;         // NaN</code></pre>
             <header class="pane-header">
                 <span class="sheet-title"><i class="bi bi-terminal" aria-hidden="true"></i>Output</span>
             </header>
-            <div class="output">
+            <div class="output" role="log" aria-label="Program output">
                 <div class="output-empty">
                     <span class="output-empty-icon"><i class="bi bi-play-fill" aria-hidden="true"></i></span>
                     <p>Run your code to see its output here.</p>
                 </div>
             </div>
+            <div class="verdict" role="status" data-tests="{{ json_encode($tests) }}"></div>
         </section>
     </main>
 
@@ -250,6 +269,19 @@ NaN + 5;         // NaN</code></pre>
 
             <p class="settings-note">Saved in this browser.</p>
         </form>
+    </div>
+
+    <div class="popover-card confirm" id="reset-confirm" popover role="alertdialog"
+         aria-labelledby="reset-title" aria-describedby="reset-text">
+        <h2 class="popover-title" id="reset-title">Reset your code?</h2>
+        <p class="confirm-text" id="reset-text">
+            Your changes are replaced with the original code and the output is cleared.
+            You can still undo it in the editor with Ctrl+Z.
+        </p>
+        <div class="confirm-actions">
+            <button type="button" popovertarget="reset-confirm" popovertargetaction="hide" autofocus>Cancel</button>
+            <button type="button" class="is-danger" data-reset>Reset</button>
+        </div>
     </div>
 
     <div class="popover-card hints" id="hints" popover aria-labelledby="hints-title"

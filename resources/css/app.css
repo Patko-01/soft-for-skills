@@ -35,6 +35,9 @@
     --accent-ink: #05291f;
     --js-icon: #f7d95c;
     --bs-code-color: #ffb3c7;
+    --danger: #ff8a8f;
+    --warning: #ffcf70;
+    --output-number: #8fb0ff;
 
     --syntax-keyword: #c7a6ff;
     --syntax-function: #7cc7ff;
@@ -64,6 +67,9 @@
     --accent-ink: #ffffff;
     --js-icon: #b58d00;
     --bs-code-color: #b8285f;
+    --danger: #c42b3a;
+    --warning: #946200;
+    --output-number: #1f55c9;
 
     --syntax-keyword: #7c3aed;
     --syntax-function: #0b63b6;
@@ -638,6 +644,90 @@ body:has(#settings:popover-open) .dock-settings .bi {
     font-size: .8125rem;
 }
 
+.output-line {
+    display: flex;
+    gap: 8px;
+    padding: 1px 0;
+}
+
+.output-text {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.output-line:is(.is-warn, .is-error) {
+    margin: 6px -8px;
+    padding: 5px 10px 5px 8px;
+    border-radius: var(--radius-sm);
+}
+
+.output-line.is-warn {
+    background: color-mix(in srgb, var(--warning) 12%, transparent);
+    color: var(--warning);
+}
+
+.output-line.is-error {
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    color: var(--danger);
+}
+
+/* What the task's function returned, like the browser console shows the result of a call. */
+.output-line.is-return > .bi { color: var(--faint); }
+
+.output-line.is-status {
+    margin-top: 10px;
+    color: var(--faint);
+    font-family: var(--font-ui);
+    font-size: .75rem;
+}
+
+/* Printed values, colored like code in the editor. Inside warnings and errors they take the line's color. */
+.tok-string { color: var(--syntax-string); }
+.tok-number { color: var(--output-number); } /* blue like the browser console, so it never reads as an error */
+.tok-keyword { color: var(--syntax-keyword); }
+.tok-fn, .tok-name { color: var(--syntax-function); }
+.tok-key { color: var(--syntax-property); }
+.tok-punct { color: var(--syntax-punctuation); }
+
+.tok-suspect {
+    padding: 0 5px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--warning) 16%, transparent);
+    color: var(--warning);
+    font-weight: 500;
+}
+
+.output-line:is(.is-warn, .is-error) .output-text > :not(.tok-suspect) { color: inherit; }
+
+/* Solved or not, pinned under the output after each run. */
+.verdict-card {
+    display: flex;
+    gap: 12px;
+    margin: 0 12px 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-family: var(--font-ui);
+    font-size: .875rem;
+    line-height: 1.45;
+    animation: rise .45s var(--ease) both;
+}
+
+.verdict-card > .bi {
+    font-size: 1.25rem;
+    line-height: 1.1;
+}
+
+.verdict-card p { margin: 0; }
+.verdict-title { font-weight: 600; }
+.verdict-detail { color: var(--muted); }
+
+
+.verdict-card.is-unsolved { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.verdict-card.is-solved { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.is-unsolved > .bi, .is-unsolved .verdict-title { color: var(--danger); }
+.is-solved > .bi, .is-solved .verdict-title { color: var(--accent); }
+
 .output-empty {
     display: flex;
     flex-direction: column;
@@ -741,6 +831,57 @@ body:has(#settings:popover-open) .dock-settings .bi {
     margin: 0 0 16px 4px;
     font-size: 1.0625rem;
     font-weight: 600;
+}
+
+/* Reset confirmation */
+
+.confirm {
+    --popover-from: translateY(-8px) scale(.97);
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    transform-origin: right top;
+}
+
+.confirm .popover-title {
+    margin-bottom: 6px;
+}
+
+.confirm-text {
+    margin: 0 4px 16px;
+    color: var(--muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.confirm-actions button {
+    height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--raised);
+    color: var(--text);
+    font-size: .8125rem;
+    font-weight: 600;
+    transition: transform .25s var(--ease), filter .2s;
+}
+
+.confirm-actions button:hover {
+    filter: brightness(1.08);
+}
+
+.confirm-actions button:active {
+    transform: scale(.95);
+}
+
+.confirm-actions .is-danger {
+    background: color-mix(in srgb, var(--danger) 16%, transparent);
+    color: var(--danger);
 }
 
 /* Hints panel */

@@ -2,6 +2,7 @@ import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { Compartment } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
+import { acceptCompletion } from '@codemirror/autocomplete';
 import { javascript } from '@codemirror/lang-javascript';
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
@@ -73,7 +74,8 @@ if (parent) {
         parent,
         extensions: [
             basicSetup,
-            keymap.of([indentWithTab]), // Esc then Tab still moves focus out of the editor
+            // Tab accepts an open suggestion, otherwise indents. Esc then Tab still moves focus out of the editor.
+            keymap.of([{ key: 'Tab', run: acceptCompletion }, indentWithTab]),
             indentUnit.of('    '),
             javascript(),
             syntaxHighlighting(highlight),
