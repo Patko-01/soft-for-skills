@@ -1,7 +1,8 @@
 import { EditorView } from 'codemirror';
 
 // Hints unlock one at a time: after N minutes of work or N runs with changed code, whichever comes first.
-// The countdown for the next hint starts when the previous one is revealed. Progress is saved per task.
+// The countdown for the next hint starts when the previous one is revealed. Progress lives only in memory and
+// resets on reload: localStorage is reserved for user settings.
 const panel = document.getElementById('hints');
 
 if (panel) {
@@ -13,16 +14,10 @@ if (panel) {
     const editor = EditorView.findFromDOM(document.querySelector('.cm-editor'));
     const runsNeeded = Number(panel.dataset.runs);
     const msNeeded = Number(panel.dataset.seconds) * 1000;
-    const storageKey = `sfs.hints.${panel.dataset.task}`;
     const circumference = 2 * Math.PI * ring.r.baseVal.value;
 
-    let state = { revealed: 0, runs: 0, elapsed: 0, lastCode: null };
-    try { state = { ...state, ...JSON.parse(localStorage.getItem(storageKey)) }; } catch {}
-    state.lastCode ??= editor?.state.doc.toString() ?? ''; // running the untouched starter code doesn't count
-
-    const save = () => {
-        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
-    };
+    // lastCode starts as the starter code, so running it untouched doesn't count.
+    let state = { revealed: 0, runs: 0, elapsed: 0, lastCode: editor?.state.doc.toString() ?? '' };
 
     const allRevealed = () => state.revealed >= items.length;
     const isReady = () => !allRevealed() && (state.runs >= runsNeeded || state.elapsed >= msNeeded);
@@ -70,7 +65,6 @@ if (panel) {
         const now = performance.now();
         if (document.visibilityState === 'visible' && !allRevealed() && !isReady()) {
             state.elapsed += now - lastTick;
-            save();
         }
         lastTick = now;
         render();
@@ -81,7 +75,6 @@ if (panel) {
         if (code === undefined || code === state.lastCode) return;
         state.lastCode = code;
         if (!allRevealed() && !isReady()) state.runs++;
-        save();
         render();
     });
 
@@ -89,7 +82,6 @@ if (panel) {
         if (!event.target.closest('.btn-reveal') || !isReady()) return;
         const item = items[state.revealed];
         state = { ...state, revealed: state.revealed + 1, runs: 0, elapsed: 0 };
-        save();
         item.classList.add('just-revealed');
         render();
         item.querySelector('.hint-text').focus(); // the button that had focus just disappeared

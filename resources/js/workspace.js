@@ -52,10 +52,9 @@ if (ide) {
     document.fonts.ready.then(moveIndicator);
     requestAnimationFrame(() => indicator.parentElement.classList.add('is-ready')); // no slide on first paint
 
-    // Splitter between code and output: drag, arrow keys, double-click to reset. Width is remembered per browser.
+    // Splitter between code and output: drag, arrow keys, double-click to reset.
     const splitter = document.querySelector('.splitter');
     const output = document.querySelector('.pane-output');
-    const storageKey = 'sfs.outputWidth';
     const minWidth = 260;
 
     const setWidth = (px) => {
@@ -63,15 +62,6 @@ if (ide) {
         ide.style.setProperty('--output-width', `${width}px`);
         splitter.setAttribute('aria-valuenow', String(Math.round((width / ide.clientWidth) * 100)));
     };
-
-    const save = () => {
-        try { localStorage.setItem(storageKey, String(output.offsetWidth)); } catch {}
-    };
-
-    try {
-        const saved = Number(localStorage.getItem(storageKey));
-        if (saved) setWidth(saved);
-    } catch {}
 
     splitter.addEventListener('pointerdown', (event) => {
         splitter.setPointerCapture(event.pointerId);
@@ -83,21 +73,14 @@ if (ide) {
         setWidth(output.getBoundingClientRect().right - event.clientX - splitter.offsetWidth / 2);
     });
 
-    splitter.addEventListener('lostpointercapture', () => {
-        document.body.classList.remove('is-resizing');
-        save();
-    });
+    splitter.addEventListener('lostpointercapture', () => document.body.classList.remove('is-resizing'));
 
     splitter.addEventListener('keydown', (event) => {
         const step = { ArrowLeft: 32, ArrowRight: -32 }[event.key];
         if (!step) return;
         event.preventDefault();
         setWidth(output.offsetWidth + step);
-        save();
     });
 
-    splitter.addEventListener('dblclick', () => {
-        ide.style.removeProperty('--output-width');
-        try { localStorage.removeItem(storageKey); } catch {}
-    });
+    splitter.addEventListener('dblclick', () => ide.style.removeProperty('--output-width'));
 }

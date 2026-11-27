@@ -253,7 +253,7 @@ NaN + 5;         // NaN</code></pre>
     </div>
 
     <div class="popover-card hints" id="hints" popover aria-labelledby="hints-title"
-         data-task="fix-the-sum" data-seconds="{{ $hintSeconds }}" data-runs="{{ $hintRuns }}">
+         data-seconds="{{ $hintSeconds }}" data-runs="{{ $hintRuns }}">
         <h2 class="popover-title" id="hints-title">Hints</h2>
         <p class="hints-rule">
             A new hint unlocks after {{ $hintTime }} of work or {{ $hintRuns }} runs with changed code,
