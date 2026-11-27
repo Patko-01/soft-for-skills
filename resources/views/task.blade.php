@@ -19,6 +19,31 @@ JS;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Fix the sum · {{ config('app.name') }}</title>
+    <script>
+        // Settings live in this browser. They are applied here, before first paint, so a saved light theme
+        // never flashes dark. resources/js/settings.js and editor.js reuse this object.
+        window.sfsSettings = {
+            key: 'sfs.settings',
+            defaults: { theme: 'dark', effects: true, motion: true, fontSize: 'm', wrap: false },
+            read() {
+                try { return { ...this.defaults, ...JSON.parse(localStorage.getItem(this.key)) }; } catch { return { ...this.defaults }; }
+            },
+            save(settings) {
+                try { localStorage.setItem(this.key, JSON.stringify(settings)); } catch {}
+            },
+            apply(settings) {
+                const root = document.documentElement;
+                const dark = settings.theme === 'system'
+                    ? matchMedia('(prefers-color-scheme: dark)').matches
+                    : settings.theme !== 'light';
+                root.dataset.bsTheme = dark ? 'dark' : 'light';
+                root.dataset.effects = settings.effects ? 'on' : 'off';
+                root.dataset.motion = settings.motion ? 'on' : 'off';
+                root.dataset.fontSize = settings.fontSize;
+            },
+        };
+        window.sfsSettings.apply(window.sfsSettings.read());
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -50,6 +75,9 @@ JS;
             </button>
             <button type="button" class="dock-item" data-view="materials" aria-controls="sheet-materials" aria-pressed="false">
                 <i class="bi bi-book" aria-hidden="true"></i>Materials
+            </button>
+            <button type="button" class="dock-item dock-settings" popovertarget="settings">
+                <i class="bi bi-gear" aria-hidden="true"></i>Settings
             </button>
         </nav>
 
@@ -154,5 +182,57 @@ NaN + 5;         // NaN</code></pre>
             </div>
         </section>
     </main>
+
+    <div class="settings" id="settings" popover aria-labelledby="settings-title">
+        <form class="settings-form">
+            <h2 class="settings-title" id="settings-title">Settings</h2>
+
+            <section class="settings-group">
+                <h3 id="settings-appearance">Appearance</h3>
+                <div class="segmented" role="radiogroup" aria-labelledby="settings-appearance">
+                    <label><input type="radio" name="theme" value="dark"><i class="bi bi-moon-stars" aria-hidden="true"></i>Dark</label>
+                    <label><input type="radio" name="theme" value="light"><i class="bi bi-sun" aria-hidden="true"></i>Light</label>
+                    <label><input type="radio" name="theme" value="system"><i class="bi bi-circle-half" aria-hidden="true"></i>System</label>
+                </div>
+            </section>
+
+            <section class="settings-group">
+                <h3>Effects</h3>
+                <div class="settings-list">
+                    <label class="setting">
+                        <span>
+                            <span class="setting-name">Glow and blur</span>
+                            <span class="setting-hint">Turn off on slower computers.</span>
+                        </span>
+                        <input type="checkbox" class="switch" role="switch" name="effects">
+                    </label>
+                    <label class="setting">
+                        <span class="setting-name">Animations</span>
+                        <input type="checkbox" class="switch" role="switch" name="motion">
+                    </label>
+                </div>
+            </section>
+
+            <section class="settings-group">
+                <h3>Editor</h3>
+                <div class="settings-list">
+                    <div class="setting">
+                        <span class="setting-name" id="settings-font-size">Code text size</span>
+                        <div class="segmented segmented-compact" role="radiogroup" aria-labelledby="settings-font-size">
+                            <label class="size-s"><input type="radio" name="fontSize" value="s" aria-label="Small">A</label>
+                            <label class="size-m"><input type="radio" name="fontSize" value="m" aria-label="Medium">A</label>
+                            <label class="size-l"><input type="radio" name="fontSize" value="l" aria-label="Large">A</label>
+                        </div>
+                    </div>
+                    <label class="setting">
+                        <span class="setting-name">Wrap long lines</span>
+                        <input type="checkbox" class="switch" role="switch" name="wrap">
+                    </label>
+                </div>
+            </section>
+
+            <p class="settings-note">Saved in this browser.</p>
+        </form>
+    </div>
 </body>
 </html>

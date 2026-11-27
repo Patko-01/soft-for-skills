@@ -1,30 +1,87 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.css";
 
-/* Design tokens */
-[data-bs-theme="dark"] {
-    --canvas: #1b1c21;
-    --surface: #24262d;
-    --raised: #30323b;
-    --hairline: rgb(255 255 255 / .07);
-    --text: #f1f2f5;
-    --muted: #a3a7b1;
-    --faint: #707583;
-    --accent: #3ad6b6;
-    --accent-ink: #05291f;
+/*
+ * Design tokens. The data-bs-theme, data-effects, data-motion and data-font-size attributes on <html>
+ * come from the settings panel (see the inline script in task.blade.php).
+ */
+:root {
     --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
     --radius-lg: 20px;
     --radius-md: 14px;
     --radius-sm: 10px;
     --ease: cubic-bezier(.22, 1, .36, 1);
+    --editor-font-size: 14.5px;
+}
 
+[data-font-size="s"] { --editor-font-size: 13px; }
+[data-font-size="l"] { --editor-font-size: 16.5px; }
+
+[data-bs-theme="dark"] {
+    --canvas: #1b1c21;
+    --surface: #24262d;
+    --raised: #30323b;
+    --track: #1b1c21;
+    --selected: #454852;
+    --hairline: rgb(255 255 255 / .07);
+    --hover: rgb(255 255 255 / .05);
+    --handle: rgb(255 255 255 / .16);
+    --active-line: rgb(255 255 255 / .035);
+    --text: #f1f2f5;
+    --muted: #a3a7b1;
+    --faint: #707583;
+    --accent: #3ad6b6;
+    --accent-ink: #05291f;
+    --js-icon: #f7d95c;
+    --bs-code-color: #ffb3c7;
+
+    --syntax-keyword: #c7a6ff;
+    --syntax-function: #7cc7ff;
+    --syntax-property: #a9dcff;
+    --syntax-string: #f3c98b;
+    --syntax-number: #ff9f85;
+    --syntax-definition: #f1f2f5;
+    --syntax-variable: #dfe2e8;
+    --syntax-comment: #727887;
+    --syntax-punctuation: #a3a7b1;
+}
+
+[data-bs-theme="light"] {
+    --canvas: #eef0f4;
+    --surface: #ffffff;
+    --raised: #f0f1f4;
+    --track: #e3e5ea;
+    --selected: #ffffff;
+    --hairline: rgb(20 24 33 / .09);
+    --hover: rgb(20 24 33 / .045);
+    --handle: rgb(20 24 33 / .18);
+    --active-line: rgb(20 24 33 / .035);
+    --text: #1b1d22;
+    --muted: #5d626d;
+    --faint: #8b909b;
+    --accent: #087d66;
+    --accent-ink: #ffffff;
+    --js-icon: #b58d00;
+    --bs-code-color: #b8285f;
+
+    --syntax-keyword: #7c3aed;
+    --syntax-function: #0b63b6;
+    --syntax-property: #2c6e9b;
+    --syntax-string: #9a5b00;
+    --syntax-number: #c2410c;
+    --syntax-definition: #1b1d22;
+    --syntax-variable: #2b2e35;
+    --syntax-comment: #7d828d;
+    --syntax-punctuation: #5d626d;
+}
+
+[data-bs-theme] {
     --bs-body-bg: var(--canvas);
     --bs-body-color: var(--text);
     --bs-body-font-family: var(--font-ui);
     --bs-body-font-size: .9375rem;
     --bs-border-color: var(--hairline);
-    --bs-code-color: #ffb3c7;
 }
 
 html, body {
@@ -151,20 +208,19 @@ code, pre, .cm-scroller, .output {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    align-self: start;
-    margin-right: 16px;
-    padding: 8px;
+    gap: 4px;
+    margin-right: 12px;
+    padding: 6px;
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-radius: var(--radius-lg);
+    border-radius: 18px;
 }
 
 .dock-indicator {
     position: absolute;
     top: 0;
     left: 0;
-    border-radius: var(--radius-md);
+    border-radius: 12px;
     background: color-mix(in srgb, var(--accent) 15%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
     pointer-events: none;
@@ -179,27 +235,27 @@ code, pre, .cm-scroller, .output {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    width: 84px;
-    padding: 13px 4px 11px;
+    gap: 4px;
+    width: 64px;
+    padding: 10px 2px 8px;
     border: 0;
-    border-radius: var(--radius-md);
+    border-radius: 12px;
     background: none;
     color: var(--muted);
-    font-size: .75rem;
+    font-size: .65625rem;
     font-weight: 500;
     transition: color .25s, background-color .25s;
 }
 
 .dock-item .bi {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     line-height: 1;
     transition: transform .35s var(--ease);
 }
 
 .dock-item:hover {
     color: var(--text);
-    background: rgb(255 255 255 / .04);
+    background: var(--hover);
 }
 
 .dock-item:active .bi {
@@ -209,6 +265,23 @@ code, pre, .cm-scroller, .output {
 .dock-item[aria-pressed="true"] {
     color: var(--accent);
     background: none;
+}
+
+.dock-settings {
+    margin-top: auto;
+}
+
+.dock-settings .bi {
+    transition: transform .6s var(--ease);
+}
+
+body:has(#settings:popover-open) .dock-settings {
+    color: var(--text);
+    background: var(--hover);
+}
+
+body:has(#settings:popover-open) .dock-settings .bi {
+    transform: rotate(60deg);
 }
 
 /* Panes */
@@ -262,7 +335,7 @@ code, pre, .cm-scroller, .output {
 }
 
 .file-pill .bi {
-    color: #f7d95c;
+    color: var(--js-icon);
 }
 
 .sheet-title {
@@ -520,7 +593,7 @@ code, pre, .cm-scroller, .output {
     width: 4px;
     height: 44px;
     border-radius: 4px;
-    background: rgb(255 255 255 / .14);
+    background: var(--handle);
     transform: translate(-50%, -50%);
     transition: height .35s var(--ease), background-color .2s;
 }
@@ -541,6 +614,205 @@ code, pre, .cm-scroller, .output {
     user-select: none;
 }
 
+/* Settings panel (a native popover, positioned next to its button by settings.js) */
+
+.settings {
+    position: fixed;
+    inset: auto;
+    width: 312px;
+    max-height: calc(100vh - 32px);
+    margin: 0;
+    padding: 18px;
+    overflow: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 24px 64px -24px rgb(0 0 0 / .55);
+    opacity: 0;
+    transform: translateX(-8px) scale(.97);
+    transform-origin: left bottom;
+    transition: opacity .2s ease, transform .4s var(--ease), overlay .4s allow-discrete, display .4s allow-discrete;
+}
+
+.settings:popover-open {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    .settings:popover-open {
+        opacity: 0;
+        transform: translateX(-8px) scale(.97);
+    }
+}
+
+.settings-title {
+    margin: 0 0 16px 4px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.settings-group + .settings-group {
+    margin-top: 18px;
+}
+
+.settings-group h3 {
+    margin: 0 0 8px 4px;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+.settings-list {
+    border-radius: var(--radius-md);
+    background: var(--raised);
+}
+
+.setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+    padding: 8px 12px 8px 14px;
+}
+
+.setting + .setting {
+    border-top: 1px solid var(--hairline);
+}
+
+label.setting {
+    cursor: pointer;
+}
+
+.setting-name {
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.setting-hint {
+    display: block;
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.settings-note {
+    margin: 16px 0 0 4px;
+    color: var(--faint);
+    font-size: .75rem;
+}
+
+/* iOS-style switch */
+.switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 26px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--handle);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color .25s;
+}
+
+.switch::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / .3);
+    transition: transform .35s var(--ease);
+}
+
+.switch:checked {
+    background: var(--accent);
+}
+
+.switch:checked::before {
+    transform: translateX(18px);
+}
+
+/* Segmented control built from native radio buttons */
+.segmented {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--track);
+}
+
+.segmented label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: .8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+.segmented label:hover {
+    color: var(--text);
+}
+
+.segmented label:has(:checked) {
+    background: var(--selected);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .18);
+}
+
+.segmented label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.segmented-compact {
+    width: 118px;
+}
+
+.segmented-compact label {
+    height: 30px;
+}
+
+.segmented .size-s { font-size: .6875rem; }
+.segmented .size-m { font-size: .875rem; }
+.segmented .size-l { font-size: 1.0625rem; }
+
+/* "Glow and blur" off: flat surfaces for slower computers. */
+
+[data-effects="off"] .btn-run {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .4);
+}
+
+[data-effects="off"] .pane-code:has(.cm-focused) {
+    box-shadow: none;
+}
+
+[data-effects="off"] .sheet-backdrop {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
 /* One entrance on page load */
 
 @keyframes rise {
@@ -557,6 +829,16 @@ code, pre, .cm-scroller, .output {
 .dock { animation-delay: .06s; }
 .pane-code { animation-delay: .12s; }
 .pane-output { animation-delay: .18s; }
+
+/* "Animations" off in settings, or reduced motion in the OS. */
+
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -589,13 +871,20 @@ code, pre, .cm-scroller, .output {
 
     .dock {
         flex-direction: row;
-        align-self: stretch;
         margin-right: 0;
     }
 
     .dock-item {
         flex: 1;
         width: auto;
+    }
+
+    .dock-settings {
+        margin-top: 0;
+    }
+
+    .settings {
+        transform-origin: right top;
     }
 
     .pane-code {

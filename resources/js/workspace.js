@@ -2,7 +2,7 @@ const ide = document.getElementById('ide');
 
 if (ide) {
     // Views: Assignment and Materials open as sheets over the code; Code closes them.
-    const dockItems = [...document.querySelectorAll('.dock-item')];
+    const dockItems = [...document.querySelectorAll('.dock-item[data-view]')];
     const indicator = document.querySelector('.dock-indicator');
     const codeView = document.getElementById('code-view');
     const codePane = document.querySelector('.pane-code');
@@ -40,7 +40,8 @@ if (ide) {
     }));
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && current !== 'code') {
+        // An open settings panel takes this Esc for itself.
+        if (event.key === 'Escape' && current !== 'code' && !document.querySelector(':popover-open')) {
             show('code');
             focusEditor();
         }

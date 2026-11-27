@@ -1,20 +1,22 @@
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
+import { Compartment } from '@codemirror/state';
 import { indentWithTab } from '@codemirror/commands';
 import { javascript } from '@codemirror/lang-javascript';
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
 
+// Colors are CSS variables so they follow the light/dark theme (defined in app.css).
 const highlight = HighlightStyle.define([
-    { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], color: '#c7a6ff' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#7cc7ff' },
-    { tag: t.propertyName, color: '#a9dcff' },
-    { tag: [t.string, t.special(t.string)], color: '#f3c98b' },
-    { tag: [t.number, t.bool, t.null], color: '#ff9f85' },
-    { tag: t.definition(t.variableName), color: '#f1f2f5' },
-    { tag: t.variableName, color: '#dfe2e8' },
-    { tag: [t.lineComment, t.blockComment], color: '#727887', fontStyle: 'italic' },
-    { tag: [t.operator, t.punctuation, t.bracket], color: '#a3a7b1' },
+    { tag: [t.keyword, t.controlKeyword, t.definitionKeyword, t.moduleKeyword, t.operatorKeyword], color: 'var(--syntax-keyword)' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--syntax-function)' },
+    { tag: t.propertyName, color: 'var(--syntax-property)' },
+    { tag: [t.string, t.special(t.string)], color: 'var(--syntax-string)' },
+    { tag: [t.number, t.bool, t.null], color: 'var(--syntax-number)' },
+    { tag: t.definition(t.variableName), color: 'var(--syntax-definition)' },
+    { tag: t.variableName, color: 'var(--syntax-variable)' },
+    { tag: [t.lineComment, t.blockComment], color: 'var(--syntax-comment)', fontStyle: 'italic' },
+    { tag: [t.operator, t.punctuation, t.bracket], color: 'var(--syntax-punctuation)' },
 ]);
 
 const accentMix = (percent) => `color-mix(in srgb, var(--accent) ${percent}%, transparent)`;
@@ -22,12 +24,12 @@ const accentMix = (percent) => `color-mix(in srgb, var(--accent) ${percent}%, tr
 const theme = EditorView.theme({
     '&': { flex: '1', minHeight: '0', backgroundColor: 'transparent', color: 'var(--text)' },
     '&.cm-focused': { outline: 'none' }, // focus is shown by the glowing card border instead
-    '.cm-scroller': { fontFamily: 'var(--font-mono)', fontSize: '14.5px', lineHeight: '1.75', paddingTop: '10px' },
+    '.cm-scroller': { fontFamily: 'var(--font-mono)', fontSize: 'var(--editor-font-size)', lineHeight: '1.75', paddingTop: '10px' },
     '.cm-content': { caretColor: 'var(--accent)' },
     '.cm-cursor, .cm-dropCursor': { borderLeft: '2px solid var(--accent)' },
     '.cm-gutters': { backgroundColor: 'transparent', border: 'none', color: 'var(--faint)', paddingLeft: '8px' },
     '.cm-lineNumbers .cm-gutterElement': { padding: '0 12px 0 10px' },
-    '.cm-activeLine': { backgroundColor: 'rgb(255 255 255 / .035)' },
+    '.cm-activeLine': { backgroundColor: 'var(--active-line)' },
     '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--text)' },
     '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
         backgroundColor: accentMix(24),
@@ -36,30 +38,37 @@ const theme = EditorView.theme({
     '.cm-tooltip': { backgroundColor: 'var(--raised)', border: '1px solid var(--hairline)', borderRadius: '10px', overflow: 'hidden' },
     '.cm-tooltip-autocomplete > ul > li': { padding: '4px 10px' },
     '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: accentMix(22), color: 'var(--text)' },
-}, { dark: true });
+});
 
 const parent = document.getElementById('editor');
 
 if (parent) {
     const doc = parent.textContent;
     const position = document.getElementById('cursor-position');
+    const root = document.documentElement;
     parent.textContent = '';
 
     // Each keystroke briefly brightens the card's glow, then lets it settle back to the CSS focus ring.
     const pane = parent.closest('.pane');
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const accent = pane ? getComputedStyle(pane).getPropertyValue('--accent').trim() : '';
-    const glow = (ring, halo) => `0 0 0 4px color-mix(in srgb, ${accent} ${ring}%, transparent), `
-        + `0 0 24px -4px color-mix(in srgb, ${accent} ${halo}%, transparent)`;
     let pulse;
 
     const pulseGlow = () => {
-        if (!pane || reducedMotion.matches) return;
+        if (!pane || reducedMotion.matches || root.dataset.effects === 'off' || root.dataset.motion === 'off') return;
+        const accent = getComputedStyle(pane).getPropertyValue('--accent').trim();
+        const glow = (ring, halo) => `0 0 0 4px color-mix(in srgb, ${accent} ${ring}%, transparent), `
+            + `0 0 24px -4px color-mix(in srgb, ${accent} ${halo}%, transparent)`;
         pulse?.cancel();
         pulse = pane.animate([{ boxShadow: glow(13, 18) }, { boxShadow: glow(9, 0) }], { duration: 700, easing: 'ease-out' });
     };
 
-    new EditorView({
+    // Settings that need the editor reconfigured (the rest is plain CSS).
+    const wrapping = new Compartment();
+    const darkMode = new Compartment();
+    const wrapLines = (on) => (on ? EditorView.lineWrapping : []);
+    const isDark = () => EditorView.darkTheme.of(root.dataset.bsTheme === 'dark');
+
+    const view = new EditorView({
         doc,
         parent,
         extensions: [
@@ -69,6 +78,8 @@ if (parent) {
             javascript(),
             syntaxHighlighting(highlight),
             theme,
+            wrapping.of(wrapLines(window.sfsSettings?.read().wrap)),
+            darkMode.of(isDark()),
             EditorView.contentAttributes.of({ 'aria-label': 'Code editor' }),
             EditorView.updateListener.of((update) => {
                 if (update.docChanged) pulseGlow();
@@ -78,5 +89,10 @@ if (parent) {
                 position.textContent = `Ln ${line.number}, Col ${head - line.from + 1}`;
             }),
         ],
+    });
+
+    document.addEventListener('sfs:settings', (event) => {
+        view.dispatch({ effects: [wrapping.reconfigure(wrapLines(event.detail.wrap)), darkMode.reconfigure(isDark())] });
+        view.requestMeasure(); // the code text size may have changed
     });
 }
