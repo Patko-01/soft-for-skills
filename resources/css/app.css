@@ -121,7 +121,7 @@ code, pre, .cm-scroller, .output {
     color: var(--accent-ink);
     font-size: .9375rem;
     font-weight: 600;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 8px 24px -10px var(--accent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 6px 18px -10px color-mix(in srgb, var(--accent) 65%, transparent);
     transition: transform .25s var(--ease), filter .2s;
 }
 
@@ -227,10 +227,15 @@ code, pre, .cm-scroller, .output {
     transition: border-color .4s, box-shadow .4s;
 }
 
-/* Typing in the editor gives the code card a soft accent glow. */
+/*
+ * Focusing the editor gives the code card a soft accent ring. The second shadow is a halo,
+ * invisible at rest; editor.js pulses it on each keystroke. Keep both layers in sync with editor.js.
+ */
 .pane-code:has(.cm-focused) {
     border-color: color-mix(in srgb, var(--accent) 38%, transparent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent);
+    box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent),
+        0 0 24px -4px color-mix(in srgb, var(--accent) 0%, transparent);
 }
 
 .pane-header {

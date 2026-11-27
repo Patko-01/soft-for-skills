@@ -45,6 +45,20 @@ if (parent) {
     const position = document.getElementById('cursor-position');
     parent.textContent = '';
 
+    // Each keystroke briefly brightens the card's glow, then lets it settle back to the CSS focus ring.
+    const pane = parent.closest('.pane');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const accent = pane ? getComputedStyle(pane).getPropertyValue('--accent').trim() : '';
+    const glow = (ring, halo) => `0 0 0 4px color-mix(in srgb, ${accent} ${ring}%, transparent), `
+        + `0 0 24px -4px color-mix(in srgb, ${accent} ${halo}%, transparent)`;
+    let pulse;
+
+    const pulseGlow = () => {
+        if (!pane || reducedMotion.matches) return;
+        pulse?.cancel();
+        pulse = pane.animate([{ boxShadow: glow(13, 18) }, { boxShadow: glow(9, 0) }], { duration: 700, easing: 'ease-out' });
+    };
+
     new EditorView({
         doc,
         parent,
@@ -57,6 +71,7 @@ if (parent) {
             theme,
             EditorView.contentAttributes.of({ 'aria-label': 'Code editor' }),
             EditorView.updateListener.of((update) => {
+                if (update.docChanged) pulseGlow();
                 if (!position || !update.selectionSet) return;
                 const head = update.state.selection.main.head;
                 const line = update.state.doc.lineAt(head);
