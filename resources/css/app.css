@@ -165,11 +165,17 @@ code, pre, .cm-scroller, .output {
     font-weight: 500;
 }
 
+.titlebar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-self: end;
+}
+
 .btn-run {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    justify-self: end;
     height: 42px;
     padding: 0 22px 0 16px;
     border: 0;
@@ -192,6 +198,88 @@ code, pre, .cm-scroller, .output {
 
 .btn-run .bi {
     font-size: 1.35rem;
+}
+
+/* Hint button: the ring fills up as the next hint gets closer. */
+.btn-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px 0 5px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: .9375rem;
+    font-weight: 500;
+    transition: background-color .3s, border-color .3s, color .3s, box-shadow .3s, transform .25s var(--ease);
+}
+
+.btn-hint:hover {
+    background: var(--raised);
+}
+
+.btn-hint:active {
+    transform: scale(.95);
+}
+
+body:has(#hints:popover-open) .btn-hint {
+    background: var(--raised);
+}
+
+.hint-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: var(--muted);
+    transition: color .3s;
+}
+
+.hint-ring svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+}
+
+.hint-ring circle {
+    fill: none;
+    stroke-width: 2.5;
+}
+
+.hint-ring-track {
+    stroke: var(--handle);
+}
+
+.hint-ring-progress {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset .8s var(--ease);
+}
+
+/* A ready hint stays quiet: full ring, teal bulb and a small badge dot, nothing that pulls focus from the code. */
+.hint-ring::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--surface);
+    transform: scale(0);
+    transition: transform .4s var(--ease);
+}
+
+.btn-hint.is-ready .hint-ring {
+    color: var(--accent);
+}
+
+.btn-hint.is-ready .hint-ring::after {
+    transform: scale(1);
 }
 
 /* IDE: dock | code | splitter | output */
@@ -489,7 +577,8 @@ body:has(#settings:popover-open) .dock-settings .bi {
     margin-top: 0;
 }
 
-.prose code {
+.prose code,
+.hint-text code {
     padding: .1em .4em;
     border-radius: 6px;
     background: var(--raised);
@@ -614,9 +703,10 @@ body:has(#settings:popover-open) .dock-settings .bi {
     user-select: none;
 }
 
-/* Settings panel (a native popover, positioned next to its button by settings.js) */
+/* Popover cards (settings, hints): native popovers, positioned next to their buttons by JS. */
 
-.settings {
+.popover-card {
+    --popover-from: translateX(-8px) scale(.97);
     position: fixed;
     inset: auto;
     width: 312px;
@@ -630,27 +720,157 @@ body:has(#settings:popover-open) .dock-settings .bi {
     border-radius: var(--radius-lg);
     box-shadow: 0 24px 64px -24px rgb(0 0 0 / .55);
     opacity: 0;
-    transform: translateX(-8px) scale(.97);
+    transform: var(--popover-from);
     transform-origin: left bottom;
     transition: opacity .2s ease, transform .4s var(--ease), overlay .4s allow-discrete, display .4s allow-discrete;
 }
 
-.settings:popover-open {
+.popover-card:popover-open {
     opacity: 1;
     transform: none;
 }
 
 @starting-style {
-    .settings:popover-open {
+    .popover-card:popover-open {
         opacity: 0;
-        transform: translateX(-8px) scale(.97);
+        transform: var(--popover-from);
     }
 }
 
-.settings-title {
+.popover-title {
     margin: 0 0 16px 4px;
     font-size: 1.0625rem;
     font-weight: 600;
+}
+
+/* Hints panel */
+
+.hints {
+    --popover-from: translateY(-8px) scale(.97);
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    transform-origin: right top;
+}
+
+.hints .popover-title {
+    margin-bottom: 6px;
+}
+
+.hints-rule {
+    margin: 0 4px 16px;
+    color: var(--muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.hint-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: var(--radius-md);
+    background: var(--raised);
+}
+
+.hint {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+}
+
+.hint + .hint {
+    border-top: 1px solid var(--hairline);
+}
+
+.hint-number {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--track);
+    color: var(--muted);
+    font-size: .8125rem;
+    font-weight: 600;
+    transition: background-color .3s, color .3s;
+}
+
+.hint[data-state="revealed"] .hint-number,
+.hint[data-state="ready"] .hint-number {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+}
+
+.hint[data-state="locked"] {
+    opacity: .55;
+}
+
+.hint-body {
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.hint-title {
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.hint-text {
+    margin: 4px 0 0;
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+.hint-text:focus {
+    outline: none; /* focused only to keep keyboard position after revealing */
+}
+
+.hint-status {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.btn-reveal {
+    height: 34px;
+    margin-top: 8px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: .8125rem;
+    font-weight: 600;
+    transition: transform .25s var(--ease), filter .2s;
+}
+
+.btn-reveal:hover {
+    filter: brightness(1.07);
+}
+
+.btn-reveal:active {
+    transform: scale(.95);
+}
+
+.hint:not([data-state="revealed"]) .hint-text,
+.hint:not([data-state="ready"]) .btn-reveal,
+.hint[data-state="revealed"] .hint-status,
+.hint[data-state="ready"] .hint-status {
+    display: none;
+}
+
+.just-revealed .hint-text {
+    animation: hint-in .5s var(--ease) both;
+}
+
+@keyframes hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
 }
 
 .settings-group + .settings-group {
@@ -884,6 +1104,7 @@ label.setting {
     }
 
     .settings {
+        --popover-from: translateY(-8px) scale(.97);
         transform-origin: right top;
     }
 

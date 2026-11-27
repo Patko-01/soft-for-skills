@@ -6,5 +6,6 @@ it('renders the task workspace', function () {
         ->assertSee('Soft for Skills')
         ->assertSee('id="editor"', false)
         ->assertSee('Run')
-        ->assertSee('id="settings"', false);
+        ->assertSee('id="settings"', false)
+        ->assertSee('id="hints"', false);
 });

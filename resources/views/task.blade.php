@@ -12,6 +12,10 @@ function sum(numbers) {
 
 console.log(sum([1, 2, 3])); // expected: 6
 JS;
+// A new hint unlocks after $hintSeconds of work or $hintRuns runs with changed code, whichever comes first.
+$hintSeconds = 15 * 60;
+$hintRuns = 10;
+$hintTime = $hintSeconds % 60 === 0 ? ($hintSeconds / 60).' minutes' : $hintSeconds.' seconds';
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="dark">
@@ -59,9 +63,22 @@ JS;
             <span class="tag">Bug hunt</span>
             <span class="task-name">Fix the sum</span>
         </div>
-        <button type="button" class="btn-run">
-            <i class="bi bi-play-fill" aria-hidden="true"></i>Run
-        </button>
+        <div class="titlebar-actions">
+            <button type="button" class="btn-hint" popovertarget="hints">
+                <span class="hint-ring" aria-hidden="true">
+                    <svg viewBox="0 0 36 36">
+                        <circle class="hint-ring-track" cx="18" cy="18" r="16"/>
+                        <circle class="hint-ring-progress" cx="18" cy="18" r="16"/>
+                    </svg>
+                    <i class="bi bi-lightbulb"></i>
+                </span>
+                <span class="hint-label">Hint</span>
+            </button>
+            <button type="button" class="btn-run">
+                <i class="bi bi-play-fill" aria-hidden="true"></i>Run
+            </button>
+        </div>
+        <span class="visually-hidden" id="hint-announcer" aria-live="polite"></span>
     </header>
 
     <main class="ide" id="ide">
@@ -183,9 +200,9 @@ NaN + 5;         // NaN</code></pre>
         </section>
     </main>
 
-    <div class="settings" id="settings" popover aria-labelledby="settings-title">
+    <div class="popover-card settings" id="settings" popover aria-labelledby="settings-title">
         <form class="settings-form">
-            <h2 class="settings-title" id="settings-title">Settings</h2>
+            <h2 class="popover-title" id="settings-title">Settings</h2>
 
             <section class="settings-group">
                 <h3 id="settings-appearance">Appearance</h3>
@@ -233,6 +250,50 @@ NaN + 5;         // NaN</code></pre>
 
             <p class="settings-note">Saved in this browser.</p>
         </form>
+    </div>
+
+    <div class="popover-card hints" id="hints" popover aria-labelledby="hints-title"
+         data-task="fix-the-sum" data-seconds="{{ $hintSeconds }}" data-runs="{{ $hintRuns }}">
+        <h2 class="popover-title" id="hints-title">Hints</h2>
+        <p class="hints-rule">
+            A new hint unlocks after {{ $hintTime }} of work or {{ $hintRuns }} runs with changed code,
+            whichever comes first.
+        </p>
+        <ol class="hint-list">
+            <li class="hint" data-state="locked">
+                <span class="hint-number" aria-hidden="true">1</span>
+                <div class="hint-body">
+                    <p class="hint-title">A nudge</p>
+                    <p class="hint-text" tabindex="-1">Look at which indexes the loop visits. What is the last value of <code>i</code>?</p>
+                    <p class="hint-status"></p>
+                    <button type="button" class="btn-reveal">Show hint</button>
+                </div>
+            </li>
+            <li class="hint" data-state="locked">
+                <span class="hint-number" aria-hidden="true">2</span>
+                <div class="hint-body">
+                    <p class="hint-title">A closer look</p>
+                    <p class="hint-text" tabindex="-1">
+                        For <code>[1, 2, 3]</code> the loop also runs with <code>i = 3</code>.
+                        What is <code>numbers[3]</code>, and what happens when you add it to a number?
+                    </p>
+                    <p class="hint-status"></p>
+                    <button type="button" class="btn-reveal">Show hint</button>
+                </div>
+            </li>
+            <li class="hint" data-state="locked">
+                <span class="hint-number" aria-hidden="true">3</span>
+                <div class="hint-body">
+                    <p class="hint-title">Almost the answer</p>
+                    <p class="hint-text" tabindex="-1">
+                        The condition <code>i &lt;= numbers.length</code> lets the loop go one step too far.
+                        The last valid index is <code>numbers.length - 1</code>.
+                    </p>
+                    <p class="hint-status"></p>
+                    <button type="button" class="btn-reveal">Show hint</button>
+                </div>
+            </li>
+        </ol>
     </div>
 </body>
 </html>
