@@ -41,7 +41,7 @@ if (output && runButton) {
         return code;
     };
 
-    const el = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+    const el = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
     const icons = {
         warn: ['exclamation-triangle-fill', 'Warning'],
@@ -82,7 +82,16 @@ if (output && runButton) {
         const icon = el('i', `bi bi-${solved ? 'check-circle-fill' : 'x-circle-fill'}`);
         icon.setAttribute('aria-hidden', 'true');
         const body = el('div');
-        card.append(icon, body);
+        const close = el('button', 'btn-icon verdict-close');
+        Object.assign(close, { type: 'button', title: 'Dismiss' });
+        close.setAttribute('aria-label', 'Dismiss result');
+        close.append(el('i', 'bi bi-x-lg'));
+        close.firstChild.setAttribute('aria-hidden', 'true');
+        close.addEventListener('click', () => {
+            verdict.replaceChildren();
+            editor.focus(); // the button that had focus is gone
+        });
+        card.append(icon, body, close);
         body.append(el('p', 'verdict-title', solved ? 'Solved' : 'Not solved yet'));
 
         let detail;
@@ -93,6 +102,7 @@ if (output && runButton) {
         else detail = `${result.passed} of ${total} tests passed.`;
         body.append(el('p', 'verdict-detail', detail));
         verdict.replaceChildren(card);
+        output.scrollTop = output.scrollHeight; // the card takes room from the output, so keep its last lines in view
     };
 
     const stop = () => {
