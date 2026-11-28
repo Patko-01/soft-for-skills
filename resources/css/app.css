@@ -639,7 +639,6 @@ body:has(#settings:popover-open) .dock-settings .bi {
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 8px 0;
     font-family: var(--font-mono);
     font-size: .8125rem;
 }
@@ -680,6 +679,10 @@ body:has(#settings:popover-open) .dock-settings .bi {
     color: var(--faint);
     font-family: var(--font-ui);
     font-size: .75rem;
+}
+
+.output-line.is-return {
+    border-bottom: none;
 }
 
 /* Printed values, colored like code in the editor. Inside warnings and errors they take the line's color. */
